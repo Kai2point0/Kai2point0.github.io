@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Football IQ Lab – Complete Playbook Site</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    /* ========= RESET ========= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-main: #020617;
+      --glass: rgba(15, 23, 42, 0.9);
+      --glass-soft: rgba(15, 23, 42, 0.75);
+      --border: rgba(148, 163, 184, 0.45);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.2);
+      --accent-2: #38bdf8;
+      --accent-3: #f97316;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-strong: 0 24px 60px rgba(15, 23, 42, 0.9);
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.85);
+      --blur-strong: 22px;
+      --transition-fast: 140ms ease-out;
+      --transition-med: 220ms ease-out;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: var(--bg-main);
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    /* ========= BACKGROUND IMAGES ========= */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98)),
+        url("https://images.unsplash.com/photo-1518604666860-9ed391f0ef29?auto=format&fit=crop&w=1600&q=80")
+          center/cover no-repeat fixed;
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 5% 10%, rgba(34, 197, 94, 0.22) 0, transparent 60%),
+        radial-gradient(circle at 95% 0%, rgba(56, 189, 248, 0.28) 0, transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(248, 250, 252, 0.08) 0, transparent 65%);
+      mix-blend-mode: screen;
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    /* ========= LAYOUT ========= */
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 18px;
+      position: relative;
+      height: 100%;
+    }
+
+    @media (max-width: 960px) {
+      body {
+        padding: 12px;
+      }
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        height: auto;
+      }
+    }
+
+    /* ========= SIDEBAR NAV ========= */
+    .sidebar {
+      background: var(--glass);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 16px 14px;
+      backdrop-filter: blur(var(--blur-strong));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.22), transparent 60%),
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.25), transparent 60%);
+      opacity: 0.9;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .sidebar-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 30% 30%, #22c55e, #16a34a);
+      box-shadow: 0 0 0 7px rgba(34, 197, 94, 0.36);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 5px 10px;
+      border-radius: 999px;
+      border: 2px solid rgba(15, 23, 42, 0.9);
+    }
+
+    .logo-text-main {
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .logo-text-main span:first-child {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .logo-text-main span:last-child {
+      font-size: 0.9rem;
+    }
+
+    .side-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .nav-link {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-link span.label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    .nav-link.active {
+      border-color: rgba(34, 197, 94, 0.9);
+      background: radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.35), rgba(15, 23, 42, 0.98));
+      color: #bbf7d0;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8), 0 0 20px rgba(34, 197, 94, 0.45);
+      transform: translateY(-0.5px);
+    }
+
+    .nav-link.active .nav-icon {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.6);
+    }
+
+    .side-callout {
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-callout strong {
+      font-weight: 600;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.7rem;
+      color: #e5e7eb;
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-footer span.highlight {
+      color: #a5b4fc;
+    }
+
+    /* ========= MAIN PANEL ========= */
+    .main-panel {
+      background: var(--glass);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-strong);
+      padding: 14px 16px 14px;
+      backdrop-filter: blur(var(--blur-strong));
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 100%;
+    }
+
+    .main-panel::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(34, 197, 94, 0.25), transparent 60%),
+        radial-gradient(circle at 90% 0%, rgba(56, 189, 248, 0.28), transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(248, 250, 252, 0.12), transparent 60%);
+      opacity: 0.8;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .main-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 100%;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .main-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .main-title {
+      font-size: 1.1rem;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-title-pill {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 0.7rem;
+      background: radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.32), rgba(15, 23, 42, 0.98));
+      color: #e5f9ee;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .main-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .main-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 220px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 9px 7px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.98));
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .search-input::placeholder {
+      color: rgba(148, 163, 184, 0.8);
+    }
+
+    .search-input:focus {
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.9), 0 0 0 9px rgba(56, 189, 248, 0.28);
+      transform: translateY(-0.5px);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      color: rgba(148, 163, 184, 0.9);
+    }
+
+    .main-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.55);
+    }
+
+    .meta-count {
+      color: #bfdbfe;
+    }
+
+    /* ========= CONTENT VIEWS ========= */
+    .content-scroll {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.9);
+      padding: 8px 10px 10px;
+      max-height: calc(100vh - 160px);
+      overflow: auto;
+    }
+
+    @media (max-width: 960px) {
+      .content-scroll {
+        max-height: 70vh;
+      }
+    }
+
+    .section-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label-tag {
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.72rem;
+      color: #e5e7eb;
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+    }
+
+    .section-tips {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* ========= GRID OF CARDS ========= */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .concept-card {
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.99));
+      padding: 9px 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.85);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform var(--transition-med), box-shadow var(--transition-med), border-color var(--transition-med), background var(--transition-med);
+    }
+
+    .concept-card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.18), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.22), transparent 55%);
+      opacity: 0.9;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .concept-card-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.95);
+      border-color: rgba(34, 197, 94, 0.8);
+      background: radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.23), rgba(15, 23, 42, 0.98));
+    }
+
+    .concept-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .concept-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .concept-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .concept-tag {
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.65rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.98));
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag-offense { border-color: rgba(34, 197, 94, 0.85); color: #bbf7d0; }
+    .tag-defense { border-color: rgba(56, 189, 248, 0.85); color: #bae6fd; }
+    .tag-coverage { border-color: rgba(129, 140, 248, 0.85); color: #c7d2fe; }
+    .tag-formation { border-color: rgba(248, 250, 252, 0.4); color: #f9fafb; }
+    .tag-blitz { border-color: rgba(249, 115, 22, 0.9); color: #fed7aa; }
+
+    .concept-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .concept-body {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .concept-body strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .concept-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .concept-list li {
+      margin-bottom: 1px;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 18px 6px;
+    }
+
+    .empty-state strong {
+      color: #e5e7eb;
+    }
+
+    /* ========= DETAIL OVERLAY (FULL-SCREEN "PAGE") ========= */
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .detail-overlay.active {
+      display: flex;
+    }
+
+    .detail-card {
+      width: min(960px, 96vw);
+      max-height: 92vh;
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.99));
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 26px 70px rgba(15, 23, 42, 0.98);
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detail-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.3), transparent 60%),
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.32), transparent 60%);
+      opacity: 0.9;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .detail-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 100%;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .detail-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-subline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .detail-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .detail-close-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.99));
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .detail-close-btn:hover {
+      border-color: rgba(248, 113, 113, 0.9);
+      background: radial-gradient(circle at 0% 0%, rgba(248, 113, 113, 0.28), rgba(15, 23, 42, 0.99));
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.8), 0 0 18px rgba(248, 113, 113, 0.5);
+      transform: translateY(-0.5px);
+    }
+
+    .detail-body {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+      gap: 12px;
+      margin-top: 4px;
+      max-height: calc(92vh - 120px);
+    }
+
+    @media (max-width: 840px) {
+      .detail-body {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: calc(92vh - 140px);
+      }
+    }
+
+    .detail-text-block {
+      font-size: 0.82rem;
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .detail-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-list {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 4px;
+    }
+
+    .detail-list li {
+      margin-bottom: 2px;
+    }
+
+    .detail-counter-box {
+      margin-top: 4px;
+      padding: 6px 7px;
+      border-radius: 10px;
+      border: 1px dashed rgba(34, 197, 94, 0.7);
+      background: rgba(21, 128, 61, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .detail-counter-title {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #bbf7d0;
+    }
+
+    .detail-extra {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.4);
+      padding-top: 4px;
+      margin-top: 2px;
+    }
+
+    .detail-diagram-block {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 1));
+      padding: 6px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.7rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.99));
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .legend-wr { background: #ef4444; }
+    .legend-rb { background: #3b82f6; }
+    .legend-te { background: #facc15; }
+    .legend-qb { background: #22c55e; }
+
+    .diagram-image-wrap {
+      margin-top: 4px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: black;
+    }
+
+    .diagram-image-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .detail-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .detail-nav-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .detail-nav-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.99));
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .detail-nav-btn:hover {
+      border-color: rgba(56, 189, 248, 0.9);
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.26), rgba(15, 23, 42, 0.99));
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.8), 0 0 14px rgba(56, 189, 248, 0.5);
+      transform: translateY(-0.5px);
+    }
+
+    /* ========= FOOTER ========= */
+    .app-footer {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      padding: 0 4px;
+      margin-top: 2px;
+    }
+
+    .app-footer span.highlight {
+      color: #a5b4fc;
+    }
+
+    .app-footer span.accent {
+      color: #bbf7d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div class="logo-block">
+          <div class="logo-mark"></div>
+          <div class="logo-text-main">
+            <span>Film Room</span>
+            <span>Football IQ Lab</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="side-section-title">Navigate</div>
+          <div class="nav-list">
+            <button class="nav-link active" data-view="home">
+              <span class="label">
+                <span class="nav-icon"></span>
+                Home
+              </span>
+              <span>Overview</span>
+            </button>
+            <button class="nav-link" data-view="offense">
+              <span class="label">
+                <span class="nav-icon"></span>
+                Offense
+              </span>
+              <span>Formations & concepts</span>
+            </button>
+            <button class="nav-link" data-view="defense">
+              <span class="label">
+                <span class="nav-icon"></span>
+                Defense
+              </span>
+              <span>Fronts & pressures</span>
+            </button>
+            <button class="nav-link" data-view="coverages">
+              <span class="label">
+                <span class="nav-icon"></span>
+                Coverages
+              </span>
+              <span>Shells & rules</span>
+            </button>
+            <button class="nav-link" data-view="blitzes">
+              <span class="label">
+                <span class="nav-icon"></span>
+                Blitzes
+              </span>
+              <span>Pressures & counters</span>
+            </button>
+            <button class="nav-link" data-view="counters">
+              <span class="label">
+                <span class="nav-icon"></span>
+                Counters
+              </span>
+              <span>What beats what</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="side-section-title">How to use</div>
+          <div class="side-callout">
+            <strong>Pick a category, open a concept, study the diagram, then memorize the counters.</strong>
+            <span>Each full-screen page is a mini clinic: what it is, how to identify it, what it beats, and how to beat it.</span>
+            <div class="pill-row">
+              <div class="pill">
+                <span class="pill-dot"></span>
+                Madden-style diagrams
+              </div>
+              <div class="pill">
+                <span class="pill-dot"></span>
+                Colored routes (WR/RB/TE/QB)
+              </div>
+              <div class="pill">
+                <span class="pill-dot"></span>
+                Built-in counters
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <span>Pro tip: Treat this like a digital playbook you can scroll through every day.</span>
+          <span>Diagram images live in <span class="highlight">assets/images/diagrams/</span> — swap in your real art anytime.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN PANEL -->
+    <main class="main-panel">
+      <div class="main-inner">
+        <header class="main-header">
+          <div class="main-title-block">
+            <div class="main-title">
+              Play & Coverage Library
+              <span class="main-title-pill">
+                ● Learn it · Spot it · Beat it
+              </span>
+            </div>
+            <p class="main-subtitle">
+              Hybrid site with category views and full-screen pages for every coverage, concept, and counter.
+            </p>
+          </div>
+          <div class="main-right">
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input
+                id="searchInput"
+                type="text"
+                class="search-input"
+                placeholder="Search any concept, e.g. Cover 3, Mesh, Inside Zone..."
+              />
+            </div>
+            <div class="main-meta">
+              <span class="meta-dot"></span>
+              <span><span class="meta-count" id="visibleCount">0</span> concepts visible · click a card to open its full page</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="content-scroll">
+          <!-- HOME VIEW -->
+          <div id="view-home" class="view active">
+            <div class="section-label-row">
+              <div class="section-label">
+                HOME
+                <span class="section-label-tag">Overview · All sides of the ball</span>
+              </div>
+              <div class="section-tips">
+                Start here, then use the left nav to jump to Offense, Defense, Coverages, Blitzes, or Counters.
+              </div>
+            </div>
+            <div id="grid-home" class="concept-grid"></div>
+            <div id="empty-home" class="empty-state" style="display:none;">
+              <strong>No concepts match your search.</strong><br/>
+              Clear the search box to see everything again.
+            </div>
+          </div>
+
+          <!-- OFFENSE VIEW -->
+          <div id="view-offense" class="view">
+            <div class="section-label-row">
+              <div class="section-label">
+                OFFENSE
+                <span class="section-label-tag">Formations · Run game · Pass game · RPOs</span>
+              </div>
+              <div class="section-tips">
+                These are the concepts you want to call. Each one shows which defensive looks it attacks.
+              </div>
+            </div>
+            <div id="grid-offense" class="concept-grid"></div>
+            <div id="empty-offense" class="empty-state" style="display:none;">
+              <strong>No offensive concepts match your search.</strong>
+            </div>
+          </div>
+
+          <!-- DEFENSE VIEW -->
+          <div id="view-defense" class="view">
+            <div class="section-label-row">
+              <div class="section-label">
+                DEFENSE
+                <span class="section-label-tag">Fronts · Run fits · Pressures</span>
+              </div>
+              <div class="section-tips">
+                Front structures and pressures. Learn how they try to stop you and where they’re weak.
+              </div>
+            </div>
+            <div id="grid-defense" class="concept-grid"></div>
+            <div id="empty-defense" class="empty-state" style="display:none;">
+              <strong>No defensive concepts match your search.</strong>
+            </div>
+          </div>
+
+          <!-- COVERAGES VIEW -->
+          <div id="view-coverages" class="view">
+            <div class="section-label-row">
+              <div class="section-label">
+                COVERAGES
+                <span class="section-label-tag">Shells · Rules · Weak spots</span>
+              </div>
+              <div class="section-tips">
+                Single-high, two-high, pattern-match — and the exact routes that tear them open.
+              </div>
+            </div>
+            <div id="grid-coverages" class="concept-grid"></div>
+            <div id="empty-coverages" class="empty-state" style="display:none;">
+              <strong>No coverages match your search.</strong>
+            </div>
+          </div>
+
+          <!-- BLITZES VIEW -->
+          <div id="view-blitzes" class="view">
+            <div class="section-label-row">
+              <div class="section-label">
+                BLITZES
+                <span class="section-label-tag">Pressures · Where they’re vulnerable</span>
+              </div>
+              <div class="section-tips">
+                When they heat you up, these are the exact answers you go to.
+              </div>
+            </div>
+            <div id="grid-blitzes" class="concept-grid"></div>
+            <div id="empty-blitzes" class="empty-state" style="display:none;">
+              <strong>No blitz concepts match your search.</strong>
+            </div>
+          </div>
+
+          <!-- COUNTERS VIEW -->
+          <div id="view-counters" class="view">
+            <div class="section-label-row">
+              <div class="section-label">
+                COUNTERS
+                <span class="section-label-tag">What beats what</span>
+              </div>
+              <div class="section-tips">
+                Think of this like a rock-paper-scissors board for football. Every look has an answer.
+              </div>
+            </div>
+            <div id="grid-counters" class="concept-grid"></div>
+            <div id="empty-counters" class="empty-state" style="display:none;">
+              <strong>No counter-focused concepts match your search.</strong>
+            </div>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          <div>
+            Built as a <span class="highlight">hybrid site</span>: category views + full-screen concept pages with diagrams and counters.
+          </div>
+          <div>
+            Diagram key: WR <span class="accent">red</span> · RB <span class="accent">blue</span> · TE <span class="accent">yellow</span> · QB <span class="accent">green</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- DETAIL OVERLAY (FULL PAGE PER CONCEPT) -->
+  <div id="detailOverlay" class="detail-overlay">
+    <div class="detail-card">
+      <div class="detail-inner">
+        <header class="detail-header">
+          <div class="detail-title-block">
+            <div class="detail-title" id="detailTitle"></div>
+            <div class="detail-subline" id="detailSubline"></div>
+            <div class="detail-tag-row" id="detailTags"></div>
+          </div>
+          <button id="detailClose" class="detail-close-btn">
+            ✕ Close page
+          </button>
+        </header>
+
+        <div class="detail-body">
+          <div class="detail-text-block">
+            <div>
+              <div class="detail-section-title">What it is</div>
+              <div id="detailWhat"></div>
+            </div>
+            <div>
+              <div class="detail-section-title">How to identify</div>
+              <ul id="detailIdentify" class="detail-list"></ul>
+            </div>
+            <div class="detail-counter-box">
+              <div class="detail-counter-title">Counters & answers</div>
+              <ul id="detailCounters" class="detail-list"></ul>
+            </div>
+            <div class="detail-extra" id="detailExtra"></div>
+          </div>
+          <div class="detail-diagram-block">
+            <div class="diagram-header">
+              <div>Diagram · Madden-style routes</div>
+              <div class="diagram-legend">
+                <div class="legend-item">
+                  <span class="legend-dot legend-wr"></span> WR routes
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot legend-rb"></span> RB routes
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot legend-te"></span> TE routes
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot legend-qb"></span> QB / mesh point
+                </div>
+              </div>
+            </div>
+            <div class="diagram-image-wrap">
+              <!-- Replace these placeholder PNGs with your real diagrams -->
+              <img id="detailDiagram" src="" alt="Play Diagram" />
+            </div>
+            <div class="detail-nav-row">
+              <div>Use these diagrams like you would a Madden playbook: color-coded routes on a digital field.</div>
+              <div class="detail-nav-buttons">
+                <button id="detailPrev" class="detail-nav-btn">← Prev</button>
+                <button id="detailNext" class="detail-nav-btn">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========= DATA: CONCEPTS WITH DIAGRAM IMAGES =========
+    const concepts = [
+      /* ----- OFFENSIVE FORMATIONS ----- */
+      {
+        id: "shotgun_spread",
+        name: "Shotgun Spread (3–5 WR)",
+        side: "offense",
+        category: "formation",
+        tags: ["Pass-heavy", "RPO", "Space"],
+        whatItIs: "QB in shotgun with 3 to 5 wide receivers spread horizontally, designed to stress space and numbers.",
+        identify: [
+          "QB 5–7 yards deep in shotgun alignment.",
+          "Three or more WRs split wide, minimal tight formations.",
+          "Light box (often 5–6 defenders) inviting RPO and quick game."
+        ],
+        counters: [
+          "Cover 3 Buzz (safety rotates down to rob slants and crossers).",
+          "Press-man on the outside to disrupt timing on quick routes.",
+          "Simulated pressures (creeper blitzes) bringing 4 but moving late."
+        ],
+        extra: "Spread formations want leverage and grass. If you communicate well and pass off routes, you take away the easy throws.",
+        diagram: "assets/images/diagrams/shotgun_spread.png"
+      },
+      {
+        id: "i_formation",
+        name: "I-Formation",
+        side: "offense",
+        category: "formation",
+        tags: ["Under center", "Run game", "Play-action"],
+        whatItIs: "Traditional set with a fullback leading a tailback directly behind an under-center quarterback.",
+        identify: [
+          "QB under center, RB directly behind with FB in front.",
+          "Often paired with one TE and two WRs.",
+          "Balanced look, often used for iso/power and play-action shots."
+        ],
+        counters: [
+          "Run blitz A/B gaps to hit iso/power early.",
+          "Bear front (5-man line) to cover all interior gaps.",
+          "Cover 4 behind it to stay safe versus play-action posts and deep overs."
+        ],
+        extra: "Play-action from I can be deadly. Safeties must key guard movement, not just backfield flow.",
+        diagram: "assets/images/diagrams/i_formation.png"
+      },
+      {
+        id: "trips_formation",
+        name: "Trips Right / Left",
+        side: "offense",
+        category: "formation",
+        tags: ["3x1", "Zone beaters", "Flood"],
+        whatItIs: "Three receivers to one side and a single WR backside, stressing coverage rules on the overloaded side.",
+        identify: [
+          "Three eligible receivers aligned to the same side of the field.",
+          "Isolated single receiver on the opposite side.",
+          "Defense may roll a safety or nickel toward trips."
+        ],
+        counters: [
+          "Match Cover 3 with pattern-matching rules to avoid easy flood completions.",
+          "Bracket the #3 (innermost) receiver to erase seams and option routes.",
+          "Roll coverage toward trips and force throws to the isolated X WR."
+        ],
+        extra: "Trips is all about stressing the rules for #3. Have a clear plan for who owns that player in every call.",
+        diagram: "assets/images/diagrams/trips_formation.png"
+      },
+      {
+        id: "bunch_formation",
+        name: "Bunch Formation",
+        side: "offense",
+        category: "formation",
+        tags: ["Rub routes", "Man-beaters"],
+        whatItIs: "Three receivers tight together in a triangle, creating traffic for defenders and natural picks.",
+        identify: [
+          "Three receivers within a tight cluster near the line.",
+          "Stacked or triangular alignment with one point man.",
+          "Defenders will often play off to avoid getting picked."
+        ],
+        counters: [
+          "Use banjo coverage (switch assignments instead of chasing through traffic).",
+          "Press/jam the point man to disrupt timing.",
+          "Play Cover 2 or trap coverage to jump quick outs and flats."
+        ],
+        extra: "If defenders don’t communicate, bunch sets will free someone quickly every time.",
+        diagram: "assets/images/diagrams/bunch_formation.png"
+      },
+
+      /* ----- OFFENSIVE CONCEPTS ----- */
+      {
+        id: "inside_zone",
+        name: "Inside Zone",
+        side: "offense",
+        category: "concept",
+        tags: ["Run", "Zone", "Core play"],
+        whatItIs: "Zone blocking run play aiming between the tackles with the RB reading interior gaps and making a single decisive cut.",
+        identify: [
+          "OL steps in the same direction but looking to move defenders vertically, not just wide.",
+          "RB tracks midline or playside A/B gap, eyes inside-out.",
+          "Backside blocks often try to cut off the pursuit lane."
+        ],
+        counters: [
+          "Run blitz into A/B gaps with LBs triggering downhill.",
+          "Bear front to cover every interior gap, forcing bounce.",
+          "Penetrating DL techniques to knock back double teams."
+        ],
+        extra: "If the center and guards can’t get vertical movement, inside zone becomes a sideways mess.",
+        diagram: "assets/images/diagrams/inside_zone.png"
+      },
+      {
+        id: "outside_zone",
+        name: "Outside Zone / Stretch",
+        side: "offense",
+        category: "concept",
+        tags: ["Run", "Edge stress"],
+        whatItIs: "Lateral zone run where the OL stretches the front and the RB presses the edge before cutting up or back.",
+        identify: [
+          "OL stepping aggressively sideways toward the play side.",
+          "RB aiming for the outside hip of the tackle or tight end.",
+          "Backside cut blocks to slow pursuit."
+        ],
+        counters: [
+          "Set a strong force defender on the edge to keep the ball inside.",
+          "Spill the run back to scraping linebackers inside-out.",
+          "Rotate a safety down to trigger fast on run flow."
+        ],
+        extra: "Good outside zone teams live on cutbacks. If your backside pursuit is disciplined, the play dies.",
+        diagram: "assets/images/diagrams/outside_zone.png"
+      },
+      {
+        id: "mesh_concept",
+        name: "Mesh Concept",
+        side: "offense",
+        category: "concept",
+        tags: ["Pass", "Man-beater", "Crossers"],
+        whatItIs: "Passing concept built on two shallow crossers that 'mesh' together with an underneath sit route and a vertical clear-out.",
+        identify: [
+          "Two shallow routes crossing at around 5 yards.",
+          "RB or WR sitting over the ball as a check-down.",
+          "One deeper route clearing the top (post/corner)."
+        ],
+        counters: [
+          "Cover 1 with a low-hole robber to cut off crossers.",
+          "Have defenders pass crossers off instead of chasing through traffic.",
+          "Press receivers to delay the timing of the mesh point."
+        ],
+        extra: "Make the QB pat the ball once or twice and the whole design loses its 'easy throw vs man' advantage.",
+        diagram: "assets/images/diagrams/mesh_concept.png"
+      },
+      {
+        id: "four_verts",
+        name: "Four Verticals",
+        side: "offense",
+        category: "concept",
+        tags: ["Deep", "Zone beater"],
+        whatItIs: "Four receivers running vertical routes to stretch deep coverage and attack seams.",
+        identify: [
+          "2x2 or 3x1 sets where all receivers push vertical quickly.",
+          "Slots attacking inside seams between safeties and LBs.",
+          "Often called versus single-high or Cover 3 structures."
+        ],
+        counters: [
+          "Cover 4 (Quarters) to match up on all four verticals.",
+          "Tampa 2 with a deep-dropping MLB to take away the middle read.",
+          "Bracket the seam routes with safety + LB inside leverage."
+        ],
+        extra: "Safeties must not jump shallow routes early. Verticals are the main threat; let underneath throws happen.",
+        diagram: "assets/images/diagrams/four_verts.png"
+      },
+
+      /* ----- RPO / OPTION ----- */
+      {
+        id: "rpo",
+        name: "RPO (Run-Pass Option)",
+        side: "offense",
+        category: "concept",
+        tags: ["Hybrid", "Read defender"],
+        whatItIs: "Run play with a built-in quick pass where the QB reads one defender post-snap to either hand off or throw.",
+        identify: [
+          "OL firing off in run-blocking style while WRs run quick routes.",
+          "QB staring at a specific LB or safety after the snap.",
+          "Quick throws like slants, bubbles, or glance routes tied to run action."
+        ],
+        counters: [
+          "Pattern-match zone (Cover 3 match) instead of soft spot-drop zones.",
+          "Have conflict defenders slow-play rather than overfitting the run.",
+          "Defensive calls that either force consistent give or consistent throw to the least threatening option."
+        ],
+        extra: "If you don’t give the QB a clear 'yes/no' picture on the read defender, RPOs become much harder to execute.",
+        diagram: "assets/images/diagrams/rpo.png"
+      },
+      {
+        id: "read_option",
+        name: "Read Option",
+        side: "offense",
+        category: "concept",
+        tags: ["QB run", "Edge read"],
+        whatItIs: "Option play where the QB reads the unblocked end man on the line to decide giving to the RB or keeping the ball.",
+        identify: [
+          "Backside DE intentionally left unblocked.",
+          "QB and RB riding a mesh point with QB looking at the edge.",
+          "Usually from shotgun with spread alignments."
+        ],
+        counters: [
+          "Crash the DE on the RB and scrape a LB over top to QB.",
+          "Force the QB to keep if he’s the less dangerous runner.",
+          "Have a safety or nickel ready to fit the QB immediately if he pulls."
+        ],
+        extra: "Decide whether you want the ball in the RB’s hands or the QB’s — then coordinate your crash/scrape to force that.",
+        diagram: "assets/images/diagrams/read_option.png"
+      },
+
+      /* ----- DEFENSIVE COVERAGES ----- */
+      {
+        id: "cover1",
+        name: "Cover 1 (Man Free)",
+        side: "defense",
+        category: "coverage",
+        tags: ["Single-high", "Man coverage"],
+        whatItIs: "Man coverage across the board with one deep safety in the middle of the field.",
+        identify: [
+          "One safety deep at 10–12 yards aligned roughly in the middle.",
+          "Corners with inside or outside leverage, eyes locked on WR.",
+          "LB or safety walked out in clear man alignment on RB/TE."
+        ],
+        counters: [
+          "Bunches and stacks to create picks/rubs in man coverage.",
+          "Crossers and over routes that force defenders through traffic.",
+          "Double moves (sluggo, out-and-up) against aggressive corners."
+        ],
+        extra: "Use motion to find out it’s man, then attack the worst matchup on the field.",
+        diagram: "assets/images/diagrams/Cover1Man.png"
+    
+
+      },
+      {
+        id: "cover2",
+        name: "Cover 2",
+        side: "defense",
+        category: "coverage",
+        tags: ["Two-high", "Middle open"],
+        whatItIs: "Two deep safeties splitting the field, corners in the flats, and the middle of the field initially open.",
+        identify: [
+          "Two safeties deep, each outside a hash, at equal depth.",
+          "Corners rolled up around 5–7 yards, eyes inside.",
+          "Hook/curl defenders sitting around 5–10 yards inside."
+        ],
+        counters: [
+          "Smash concept (hitch/corner) to high-low the flat corner.",
+          "Middle read/post routes attacking the hole between safeties.",
+          "Three-level flood on a sideline to overload a safety’s zone."
+        ],
+        extra: "Make the safeties widen with outside routes, then hit the void in the middle.",
+        diagram: "assets/images/diagrams/cover2.png"
+      },
+      {
+        id: "cover3",
+        name: "Cover 3",
+        side: "defense",
+        category: "coverage",
+        tags: ["Single-high", "3-deep"],
+        whatItIs: "One deep safety in the middle, two corners dropping deep thirds, and four underneath defenders.",
+        identify: [
+          "Single high safety directly over the ball.",
+          "Corners bailing at snap to about 10–12 yards.",
+          "Hook/curl defenders at medium depth outside the box."
+        ],
+        counters: [
+          "Flood concepts (3-level route combinations on one side).",
+          "Curl/flat ideas that stress shallow outside zones.",
+          "Seam routes between corner and safety from the slot."
+        ],
+        extra: "Motion and stacked releases help attack those seams without getting rerouted.",
+        diagram: "assets/images/diagrams/cover3.png"
+      },
+      {
+        id: "cover4",
+        name: "Cover 4 (Quarters)",
+        side: "defense",
+        category: "coverage",
+        tags: ["Two-high", "Balanced", "Pattern-match"],
+        whatItIs: "Four deep defenders each responsible for a quarter of the field, often with match principles.",
+        identify: [
+          "Two safeties at 10–12 yards, corners off at 7–8 yards.",
+          "Balanced shell with no obvious rotation before the snap.",
+          "Safeties reading #2 receiver and triggering on routes."
+        ],
+        counters: [
+          "Heavy play-action to pull safeties and LBs up.",
+          "Post-dig or post-over combos that cross safety responsibilities.",
+          "Slot fades and seam routes vs flat-footed safeties."
+        ],
+        extra: "Quarters is great vs verts; the tradeoff is how quickly safeties can trigger run support.",
+        diagram: "assets/images/diagrams/cover4.png"
+      },
+
+      /* ----- DEFENSIVE FRONTS & BLITZES ----- */
+      {
+        id: "front_4_3",
+        name: "4–3 Front",
+        side: "defense",
+        category: "concept",
+        tags: ["Base front", "Balanced"],
+        whatItIs: "Four down linemen and three linebackers, a classic base defense against many personnel groups.",
+        identify: [
+          "Four down linemen in 3- or 4-point stances.",
+          "Three stacked LBs with a true MIKE in the middle.",
+          "Even front with both guards often covered."
+        ],
+        counters: [
+          "Outside zone and perimeter runs to make LBs run sideline-to-sideline.",
+          "Spread sets with 3–4 WRs plus RPOs.",
+          "Trips and motion to stress base LBs in coverage."
+        ],
+        extra: "You want to attack the base front in space, not straight into its strength.",
+        diagram: "assets/images/diagrams/front_4_3.png"
+      },
+      {
+        id: "front_3_4",
+        name: "3–4 Front",
+        side: "defense",
+        category: "concept",
+        tags: ["Odd front", "Versatile blitz"],
+        whatItIs: "Three down linemen and four linebackers, often used for creative pressure looks.",
+        identify: [
+          "Three down linemen, with a nose tackle over or near the center.",
+          "Two outside linebackers standing on the edges.",
+          "Two inside linebackers stacked behind the DL."
+        ],
+        counters: [
+          "Inside zone with double teams on the nose tackle.",
+          "Quick passing game to minimize exotic pressures.",
+          "Formations that force OLBs into space coverage."
+        ],
+        extra: "Identify where the 4th and 5th rusher are likely coming from, then attack the vacated area.",
+        diagram: "assets/images/diagrams/front_3_4.png"
+      },
+      {
+        id: "bear_front",
+        name: "Bear Front (5–man line)",
+        side: "defense",
+        category: "concept",
+        tags: ["Run-stopping", "Interior control"],
+        whatItIs: "Five defenders on the line of scrimmage with every interior gap covered to choke off inside runs.",
+        identify: [
+          "Three interior DL covering center and guards.",
+          "Two edge players on or just outside the tackles.",
+          "Heavy box, often 7–8 defenders tight to the line."
+        ],
+        counters: [
+          "Outside runs (toss, pin-and-pull) to get around the interior wall.",
+          "Bootlegs and nakeds away from the tight front.",
+          "Screens to RBs and WRs vs overcommitted run fits."
+        ],
+        extra: "The inside is a traffic jam; get the ball to the perimeter and make the big bodies chase.",
+        diagram: "assets/images/diagrams/bear_front.png"
+      },
+      {
+        id: "nickel_blitz",
+        name: "Nickel Blitz",
+        side: "defense",
+        category: "blitz",
+        tags: ["Pressure", "Slot blitz"],
+        whatItIs: "Slot defender (nickel) blitzes off the edge while safeties and corners rotate to cover.",
+        identify: [
+          "Slot DB creeping toward LOS with eyes in backfield.",
+          "Safety rotating over to replace the nickel’s coverage.",
+          "Corner or safety depth adjusting on that side pre-snap."
+        ],
+        counters: [
+          "Hot route from the slot WR replacing the blitz.",
+          "Quick slants or hitches into the vacated area.",
+          "RB swing screen to the blitz side."
+        ],
+        extra: "Anytime the nickel cheats down, expect heat. Your answer should go right where he left.",
+        diagram: "assets/images/diagrams/nickel_blitz.png"
+      },
+      {
+        id: "double_a_gap",
+        name: "Double A-Gap Blitz",
+        side: "defense",
+        category: "blitz",
+        tags: ["Interior pressure"],
+        whatItIs: "Two linebackers align in both A-gaps threatening immediate interior pressure.",
+        identify: [
+          "Both inside LBs walked up on either side of the center.",
+          "Safeties dropped deeper to protect behind blitz.",
+          "DL aligned tight inside to open blitz lanes."
+        ],
+        counters: [
+          "Quick passing (slants, quick outs, hitches) before pressure lands.",
+          "Draw plays to exploit vacated second-level space.",
+          "Max-protect looks with RB/TE helping inside."
+        ],
+        extra: "Make them pay for vacating coverage by attacking behind the blitz or outside.",
+        diagram: "assets/images/diagrams/double_a_gap.png"
+      },
+      {
+        id: "corner_blitz",
+        name: "Corner Blitz",
+        side: "defense",
+        category: "blitz",
+        tags: ["Edge pressure", "Surprise"],
+        whatItIs: "Cornerback blitzes from the outside while a safety rotates over to handle his coverage responsibility.",
+        identify: [
+          "Corner creeping down, eyes on backfield instead of WR.",
+          "Safety rotating toward that sideline pre- or post-snap.",
+          "Receiver might be briefly uncovered before the snap."
+        ],
+        counters: [
+          "Throw a quick fade or go ball to the WR on blitz side.",
+          "Bubble or smoke screen into the space the corner vacated.",
+          "Slant or quick in-breaker behind the blitz."
+        ],
+        extra: "Corner blitz is an invitation to hit a big play outside — if your QB sees it in time.",
+        diagram: "assets/images/diagrams/corner_blitz.png"
+      }
+    ];
+
+    // ========= STATE =========
+    let currentView = "home";
+    let currentSearch = "";
+    let currentDetailId = null;
+
+    const navLinks = document.querySelectorAll(".nav-link");
+    const views = {
+      home: document.getElementById("view-home"),
+      offense: document.getElementById("view-offense"),
+      defense: document.getElementById("view-defense"),
+      coverages: document.getElementById("view-coverages"),
+      blitzes: document.getElementById("view-blitzes"),
+      counters: document.getElementById("view-counters")
+    };
+
+    const grids = {
+      home: document.getElementById("grid-home"),
+      offense: document.getElementById("grid-offense"),
+      defense: document.getElementById("grid-defense"),
+      coverages: document.getElementById("grid-coverages"),
+      blitzes: document.getElementById("grid-blitzes"),
+      counters: document.getElementById("grid-counters")
+    };
+
+    const empties = {
+      home: document.getElementById("empty-home"),
+      offense: document.getElementById("empty-offense"),
+      defense: document.getElementById("empty-defense"),
+      coverages: document.getElementById("empty-coverages"),
+      blitzes: document.getElementById("empty-blitzes"),
+      counters: document.getElementById("empty-counters")
+    };
+
+    const searchInputEl = document.getElementById("searchInput");
+    const visibleCountEl = document.getElementById("visibleCount");
+
+    // Detail elements
+    const detailOverlay = document.getElementById("detailOverlay");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailSubline = document.getElementById("detailSubline");
+    const detailTags = document.getElementById("detailTags");
+    const detailWhat = document.getElementById("detailWhat");
+    const detailIdentify = document.getElementById("detailIdentify");
+    const detailCounters = document.getElementById("detailCounters");
+    const detailExtra = document.getElementById("detailExtra");
+    const detailDiagram = document.getElementById("detailDiagram");
+    const detailClose = document.getElementById("detailClose");
+    const detailPrev = document.getElementById("detailPrev");
+    const detailNext = document.getElementById("detailNext");
+
+    // ========= FILTER FUNCTIONS =========
+    function matchesSearch(concept) {
+      if (!currentSearch) return true;
+      const text = (
+        concept.name + " " +
+        concept.whatItIs + " " +
+        concept.tags.join(" ") + " " +
+        concept.side + " " + concept.category
+      ).toLowerCase();
+      return text.includes(currentSearch);
+    }
+
+    function getViewFilterFn(view) {
+      if (view === "home") {
+        return () => true;
+      }
+      if (view === "offense") {
+        return c => c.side === "offense";
+      }
+      if (view === "defense") {
+        return c => c.side === "defense";
+      }
+      if (view === "coverages") {
+        return c => c.category === "coverage";
+      }
+      if (view === "blitzes") {
+        return c => c.category === "blitz";
+      }
+      if (view === "counters") {
+        // Everything has counters, but we’ll emphasize coverages + blitzes + concepts here
+        return c => ["coverage", "blitz", "concept"].includes(c.category);
+      }
+      return () => true;
+    }
+
+    function renderView(view) {
+      const grid = grids[view];
+      const empty = empties[view];
+      grid.innerHTML = "";
+
+      const filterFn = getViewFilterFn(view);
+      const filtered = concepts.filter(c => matchesSearch(c) && filterFn(c));
+
+      if (!filtered.length) {
+        empty.style.display = "block";
+      } else {
+        empty.style.display = "none";
+      }
+
+      filtered.forEach(concept => {
+        const card = document.createElement("article");
+        card.className = "concept-card";
+        card.dataset.id = concept.id;
+
+        const sideTagClass = concept.side === "offense" ? "tag-offense" : "tag-defense";
+        let catTagClass = "tag-formation";
+        if (concept.category === "concept") catTagClass = "tag-defense";
+        if (concept.category === "coverage") catTagClass = "tag-coverage";
+        if (concept.category === "blitz") catTagClass = "tag-blitz";
+
+        card.innerHTML = `
+          <div class="concept-card-inner">
+            <div class="concept-header">
+              <div class="concept-title-block">
+                <div class="concept-title">${concept.name}</div>
+                <div class="concept-meta">
+                  <span class="concept-tag ${sideTagClass}">
+                    ${concept.side === "offense" ? "Offense" : "Defense"}
+                  </span>
+                  <span class="concept-tag ${catTagClass}">
+                    ${concept.category.charAt(0).toUpperCase() + concept.category.slice(1)}
+                  </span>
+                </div>
+              </div>
+              <div class="concept-tag">
+                ${concept.tags.slice(0, 2).join(" · ")}
+              </div>
+            </div>
+            <div class="concept-body">
+              <div><strong>What it is:</strong> ${concept.whatItIs}</div>
+              <div><strong>How to identify:</strong></div>
+              <ul class="concept-list">
+                ${concept.identify.slice(0, 2).map(i => `<li>• ${i}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openDetail(concept.id));
+        grid.appendChild(card);
+      });
+
+      // Update visible count for current view + search
+      const totalVisible = concepts.filter(c => {
+        const filterFnForCount = getViewFilterFn(currentView);
+        return matchesSearch(c) && filterFnForCount(c);
+      }).length;
+      visibleCountEl.textContent = totalVisible.toString();
+    }
+
+    function renderAllViews() {
+      renderView("home");
+      renderView("offense");
+      renderView("defense");
+      renderView("coverages");
+      renderView("blitzes");
+      renderView("counters");
+    }
+
+    // ========= NAVIGATION =========
+    navLinks.forEach(link => {
+      link.addEventListener("click", () => {
+        const target = link.dataset.view;
+        if (!target) return;
+
+        currentView = target;
+
+        navLinks.forEach(l => l.classList.remove("active"));
+        link.classList.add("active");
+
+        Object.entries(views).forEach(([id, el]) => {
+          el.classList.toggle("active", id === target);
+        });
+
+        renderView(target);
+      });
+    });
+
+    // ========= DETAIL PAGE / OVERLAY =========
+    function openDetail(id) {
+      const concept = concepts.find(c => c.id === id);
+      if (!concept) return;
+      currentDetailId = id;
+
+      // Title and subline
+      detailTitle.textContent = concept.name;
+      detailSubline.textContent = concept.side === "offense"
+        ? "Offensive " + concept.category + " · How to call it, spot it, and what beats it."
+        : "Defensive " + concept.category + " · What it takes away, and how to beat it.";
+
+      // Tags
+      detailTags.innerHTML = "";
+      const sideTag = document.createElement("span");
+      sideTag.className = "concept-tag " + (concept.side === "offense" ? "tag-offense" : "tag-defense");
+      sideTag.textContent = concept.side === "offense" ? "Offense" : "Defense";
+      detailTags.appendChild(sideTag);
+
+      const catTag = document.createElement("span");
+      let catTagClass = "tag-formation";
+      if (concept.category === "concept") catTagClass = "tag-defense";
+      if (concept.category === "coverage") catTagClass = "tag-coverage";
+      if (concept.category === "blitz") catTagClass = "tag-blitz";
+      catTag.className = "concept-tag " + catTagClass;
+      catTag.textContent = concept.category.charAt(0).toUpperCase() + concept.category.slice(1);
+      detailTags.appendChild(catTag);
+
+      const tagTag = document.createElement("span");
+      tagTag.className = "concept-tag";
+      tagTag.textContent = concept.tags.join(" · ");
+      detailTags.appendChild(tagTag);
+
+      // Text sections
+      detailWhat.textContent = concept.whatItIs;
+
+      detailIdentify.innerHTML = "";
+      concept.identify.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = "• " + item;
+        detailIdentify.appendChild(li);
+      });
+
+      detailCounters.innerHTML = "";
+      concept.counters.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = "• " + item;
+        detailCounters.appendChild(li);
+      });
+
+      detailExtra.textContent = concept.extra;
+
+      // Diagram
+      detailDiagram.src = concept.diagram || "";
+      detailDiagram.alt = concept.name + " diagram";
+
+      detailOverlay.classList.add("active");
+    }
+
+    function closeDetail() {
+      detailOverlay.classList.remove("active");
+      currentDetailId = null;
+    }
+
+    detailClose.addEventListener("click", closeDetail);
+    detailOverlay.addEventListener("click", e => {
+      if (e.target === detailOverlay) closeDetail();
+    });
+
+    detailPrev.addEventListener("click", () => {
+      if (!currentDetailId) return;
+      const index = concepts.findIndex(c => c.id === currentDetailId);
+      if (index <= 0) {
+        openDetail(concepts[concepts.length - 1].id);
+      } else {
+        openDetail(concepts[index - 1].id);
+      }
+    });
+
+    detailNext.addEventListener("click", () => {
+      if (!currentDetailId) return;
+      const index = concepts.findIndex(c => c.id === currentDetailId);
+      if (index >= concepts.length - 1) {
+        openDetail(concepts[0].id);
+      } else {
+        openDetail(concepts[index + 1].id);
+      }
+    });
+
+    // ========= SEARCH =========
+    searchInputEl.addEventListener("input", () => {
+      currentSearch = searchInputEl.value.trim().toLowerCase();
+      renderAllViews();
+    });
+
+    // Initial render
+    renderAllViews();
+  </script>
+</body>
+</html>
